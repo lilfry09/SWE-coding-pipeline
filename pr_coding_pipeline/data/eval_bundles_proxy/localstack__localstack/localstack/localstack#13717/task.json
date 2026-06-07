@@ -1,0 +1,81 @@
+{
+  "id": "localstack/localstack#13717",
+  "repo": "localstack/localstack",
+  "pr_number": 13717,
+  "title": "fix(stepfunctions): resolve JSONata $merge regression with dynamic args",
+  "instruction": "请根据下面问题描述生成代码补丁。目标仓库: localstack/localstack，PR: 13717。标题: fix(stepfunctions): resolve JSONata $merge regression with dynamic args。补充要求: 优先满足新增/修改测试的行为预期；参考 PR 描述中的约束与边界条件。",
+  "issue_text": "Fixes #13579\r\n\r\n<!--\r\nPlease refer to the contribution guidelines before raising a PR.\r\nhttps://github.com/localstack/localstack/blob/main/docs/CONTRIBUTING.md\r\n-->\r\n\r\n## Motivation\r\n\r\n<!--\r\nElaborate the background and intent for raising this PR.\r\n-->\r\nSince v4.12, the JSONata `$merge()` function returns `{}` when merging objects\r\nfrom dynamic input references like `$states.input.part1`. Static values work fine.\r\n\r\n## Changes\r\n\r\n<!--\r\nSummarise the changes proposed in the PR.\r\n-->\r\n- Removed the bracket expression branch from the variable reference regex in\r\n  `jsonata.py`. This branch was consuming variable references inside JSONata\r\n  array literals `[...]`, preventing them from being bound to actual values.\r\n  \r\n  The bracket branch was redundant — its purpose was to prevent false $ captures inside bracket notation like $states.input[\"field-name\"], but this case is already handled by branch 2 (string literal skipper), which consumes the \"field-name\" before the variable branch can see it. All other Step Functions JSONata operations (string literals, regex literals, bracket field access, filter expressions) continue to work correctly without it.\r\n\r\n- Added unit tests for `extract_jsonata_variable_references` covering array\r\n  literals, bracket field access, string/regex literals, and edge cases.\r\n\r\n\r\n## Tests\r\n- [x] Unit tests: `pytest tests/unit/services/stepfunctions/test_jsonata_variable_references.py`\r\n- [x] Integration tests: `pytest tests/aws/services/stepfunctions/v2/evaluate_jsonata/`\r\n- [x] Manual reproduction: `$merge([$states.input.part1, $states.input.part2])` now returns merged result\r\n\r\n<!--\r\nOptional: How are the proposed changes tested?\r\n-->\r\n<img width=\"1631\" height=\"710\" alt=\"image\" src=\"https://github.com/user-attachments/assets/cd148425-adb0-4137-9f52-8ee003cfcc97\" />\r\n\r\n## Related\r\n\r\n<!--\r\nOptional: Links to related issues and references (e.g., Linear IDs).\r\n-->",
+  "test_patch": [
+    {
+      "filename": "tests/aws/services/stepfunctions/v2/evaluate_jsonata/test_base_evaluate_expressions.py",
+      "patch": "@@ -164,6 +164,30 @@ def test_base_jsonata_regular_expressions(\n             execution_input=exec_input,\n         )\n \n+    @markers.aws.validated\n+    def test_merge_with_dynamic_args(\n+        self,\n+        aws_client,\n+        create_state_machine_iam_role,\n+        create_state_machine,\n+        sfn_snapshot,\n+    ):\n+        \"\"\"Regression test for #13579: $merge with dynamic variable references in array literals.\"\"\"\n+        template = EJT.load_sfn_template(EJT.BASE_PASS)\n+        template[\"States\"][\"Start\"][\"Output\"] = (\n+            \"{% $merge([$states.input.part1, $states.input.part2]) %}\"\n+        )\n+        definition = json.dumps(template)\n+        exec_input = json.dumps({\"part1\": {\"hello\": \"world\"}, \"part2\": {\"foo\": \"bar\"}})\n+        create_and_record_execution(\n+            aws_client,\n+            create_state_machine_iam_role=create_state_machine_iam_role,\n+            create_state_machine=create_state_machine,\n+            sfn_snapshot=sfn_snapshot,\n+            definition=definition,\n+            execution_input=exec_input,\n+        )\n+\n     @markers.aws.validated\n     @pytest.mark.parametrize(\n         \"field,input_value\",",
+      "status": "modified"
+    },
+    {
+      "filename": "tests/aws/services/stepfunctions/v2/evaluate_jsonata/test_base_evaluate_expressions.snapshot.json",
+      "patch": "@@ -2355,5 +2355,89 @@\n         }\n       }\n     }\n+  },\n+  \"tests/aws/services/stepfunctions/v2/evaluate_jsonata/test_base_evaluate_expressions.py::TestBaseEvaluateJsonata::test_merge_with_dynamic_args\": {\n+    \"recorded-date\": \"11-02-2026, 07:16:48\",\n+    \"recorded-content\": {\n+      \"get_execution_history\": {\n+        \"events\": [\n+          {\n+            \"executionStartedEventDetails\": {\n+              \"input\": {\n+                \"part1\": {\n+                  \"hello\": \"world\"\n+                },\n+                \"part2\": {\n+                  \"foo\": \"bar\"\n+                }\n+              },\n+              \"inputDetails\": {\n+                \"truncated\": false\n+              },\n+              \"roleArn\": \"snf_role_arn\"\n+            },\n+            \"id\": 1,\n+            \"previousEventId\": 0,\n+            \"timestamp\": \"timestamp\",\n+            \"type\": \"ExecutionStarted\"\n+          },\n+          {\n+            \"id\": 2,\n+            \"previousEventId\": 0,\n+            \"stateEnteredEventDetails\": {\n+              \"input\": {\n+                \"part1\": {\n+                  \"hello\": \"world\"\n+                },\n+                \"part2\": {\n+                  \"foo\": \"bar\"\n+                }\n+              },\n+              \"inputDetails\": {\n+                \"truncated\": false\n+              },\n+              \"name\": \"Start\"\n+            },\n+            \"timestamp\": \"timestamp\",\n+            \"type\": \"PassStateEntered\"\n+          },\n+          {\n+            \"id\": 3,\n+            \"previousEventId\": 2,\n+            \"stateExitedEventDetails\": {\n+              \"name\": \"Start\",\n+              \"output\": {\n+                \"hello\": \"world\",\n+                \"foo\": \"bar\"\n+              },\n+              \"outputDetails\": {\n+                \"truncated\": false\n+              }\n+            },\n+            \"timestamp\": \"timestamp\",\n+            \"type\": \"PassStateExited\"\n+          },\n+          {\n+            \"executionSucceededEventDetails\": {\n+              \"output\": {\n+                \"hello\": \"world\",\n+                \"foo\": \"bar\"\n+              },\n+              \"outputDetails\": {\n+                \"truncated\": false\n+              }\n+            },\n+            \"id\": 4,\n+            \"previousEventId\": 3,\n+            \"timestamp\": \"timestamp\",\n+            \"type\": \"ExecutionSucceeded\"\n+          }\n+        ],\n+        \"ResponseMetadata\": {\n+          \"HTTPHeaders\": {},\n+          \"HTTPStatusCode\": 200\n+        }\n+      }\n+    }\n   }\n }",
+      "status": "modified"
+    },
+    {
+      "filename": "tests/aws/services/stepfunctions/v2/evaluate_jsonata/test_base_evaluate_expressions.validation.json",
+      "patch": "@@ -142,5 +142,14 @@\n       \"teardown\": 2.73,\n       \"total\": 19.85\n     }\n+  },\n+  \"tests/aws/services/stepfunctions/v2/evaluate_jsonata/test_base_evaluate_expressions.py::TestBaseEvaluateJsonata::test_merge_with_dynamic_args\": {\n+    \"last_validated_date\": \"2026-02-11T07:16:51+00:00\",\n+    \"durations_in_seconds\": {\n+      \"setup\": 0.59,\n+      \"call\": 35.92,\n+      \"teardown\": 2.58,\n+      \"total\": 39.09\n+    }\n   }\n }",
+      "status": "modified"
+    },
+    {
+      "filename": "tests/unit/services/stepfunctions/test_jsonata_variable_references.py",
+      "patch": "@@ -0,0 +1,84 @@\n+\"\"\"Unit tests for JSONata variable reference extraction.\n+\n+Regression tests for https://github.com/localstack/localstack/issues/13579\n+\"\"\"\n+\n+import pytest\n+\n+from localstack.services.stepfunctions.asl.jsonata.jsonata import (\n+    IllegalJSONataVariableReference,\n+    extract_jsonata_variable_references,\n+)\n+\n+\n+class TestExtractJsonataVariableReferences:\n+    def test_simple_variable(self):\n+        refs = extract_jsonata_variable_references(\"$states.input.foo\")\n+        assert refs == {\"$states.input.foo\"}\n+\n+    def test_multiple_variables(self):\n+        refs = extract_jsonata_variable_references(\"$states.input.part1 + $states.input.part2\")\n+        assert refs == {\"$states.input.part1\", \"$states.input.part2\"}\n+\n+    def test_variables_inside_array_literal(self):\n+        \"\"\"Regression test for #13579: $merge with dynamic args returns {}.\"\"\"\n+        refs = extract_jsonata_variable_references(\n+            \"$merge([$states.input.part1, $states.input.part2])\"\n+        )\n+        assert refs == {\"$merge\", \"$states.input.part1\", \"$states.input.part2\"}\n+\n+    def test_variables_inside_nested_brackets(self):\n+        refs = extract_jsonata_variable_references(\"$append([$a, $b], [$c])\")\n+        assert refs == {\"$append\", \"$a\", \"$b\", \"$c\"}\n+\n+    def test_variable_with_bracket_field_access(self):\n+        \"\"\"String literals inside brackets should be skipped by branch 2.\"\"\"\n+        refs = extract_jsonata_variable_references('$states.input[\"field-name\"]')\n+        assert refs == {\"$states.input\"}\n+\n+    def test_variable_inside_string_literal_ignored(self):\n+        refs = extract_jsonata_variable_references('\"$notavar\"')\n+        assert refs == set()\n+\n+    def test_variable_inside_single_quote_string_ignored(self):\n+        refs = extract_jsonata_variable_references(\"'$notavar'\")\n+        assert refs == set()\n+\n+    def test_variable_inside_regex_literal_ignored(self):\n+        refs = extract_jsonata_variable_references(\"/\\\\$pattern/i\")\n+        assert refs == set()\n+\n+    def test_empty_expression(self):\n+        refs = extract_jsonata_variable_references(\"\")\n+        assert refs == set()\n+\n+    def test_no_variables(self):\n+        refs = extract_jsonata_variable_references(\"1 + 2\")\n+        assert refs == set()\n+\n+    def test_lone_dollar_ignored(self):\n+        \"\"\"Bare $ is the JSONata context variable (e.g. in filter predicates\n+        like [$ = 1]) — it should not be extracted as a variable reference.\"\"\"\n+        refs = extract_jsonata_variable_references(\"$\")\n+        assert refs == set()\n+\n+    def test_double_dollar_raises(self):\n+        \"\"\"$$ is the JSONata root input reference — it is captured by the regex\n+        but rejected as an illegal variable reference.\"\"\"\n+        with pytest.raises(IllegalJSONataVariableReference):\n+            extract_jsonata_variable_references(\"$$\")\n+\n+    def test_filter_expression_with_variable(self):\n+        refs = extract_jsonata_variable_references(\"$data[$type]\")\n+        assert refs == {\"$data\", \"$type\"}\n+\n+    def test_filter_predicate_with_context_variable(self):\n+        \"\"\"Filter predicates using bare $ (context variable) should not cause\n+        errors or be extracted. Regression test for MAP_TASK_STATE expressions\n+        like $count($states.result[$ = 1]).\"\"\"\n+        refs = extract_jsonata_variable_references(\"$count($states.result[$ = 1])\")\n+        assert refs == {\"$count\", \"$states.result\"}\n+\n+    def test_filter_predicate_bare_dollar_equals_zero(self):\n+        refs = extract_jsonata_variable_references(\"$states.result[$ = 0]\")\n+        assert refs == {\"$states.result\"}",
+      "status": "added"
+    }
+  ],
+  "fix_patch": [
+    {
+      "filename": "localstack-core/localstack/services/stepfunctions/asl/jsonata/jsonata.py",
+      "patch": "@@ -33,12 +33,11 @@\n     #    allowing escapes\n     r\"(?:\\\"(?:\\\\.|[^\\\"\\\\])*\\\"|\\'(?:\\\\.|[^\\'\\\\])*\\')\"\n     r\"|\"\n-    # 3) Non-capturing branch for bracket expressions [...]\n-    #    Consume these to avoid capturing $ inside them\n-    r\"(?:\\[[^\\[\\]]*\\])\"\n-    r\"|\"\n-    # 4) Capturing branch for $$, $identifier[.prop…], or lone $\n-    r\"(\\$\\$|\\$[A-Za-z0-9_$]+(?:\\.[A-Za-z0-9_][A-Za-z0-9_$]*)*|\\$)\"\n+    # 3) Capturing branch for $identifier[.prop…]\n+    #    Requires at least one identifier character after $, so bare $ (the\n+    #    JSONata context variable used in filter predicates like [$ = 1]) is\n+    #    never captured.  $$ is captured but filtered out downstream.\n+    r\"(\\$[A-Za-z0-9_$]+(?:\\.[A-Za-z0-9_][A-Za-z0-9_$]*)*)\"\n )\n \n _ILLEGAL_VARIABLE_REFERENCES: Final[set[str]] = {\"$\", \"$$\"}",
+      "status": "modified"
+    }
+  ],
+  "base_sha": "e3b2b97e6ae4079d235263943f5084137e0f00ce",
+  "head_sha": "07a8ea84b73e9b6417d6d9ca4c00de7231921240",
+  "merge_commit_sha": "b8f25f234292806b6c7080bf8e344502c850f744",
+  "base_ref": "main",
+  "head_ref": "fix-jsonata-merge-variable-extraction",
+  "meta": {
+    "score": null,
+    "html_url": "https://github.com/localstack/localstack/pull/13717",
+    "local_model_path": "",
+    "changed_files": 5,
+    "additions": 206,
+    "deletions": 6,
+    "base_ref": "main",
+    "head_ref": "fix-jsonata-merge-variable-extraction",
+    "base_sha": "e3b2b97e6ae4079d235263943f5084137e0f00ce",
+    "head_sha": "07a8ea84b73e9b6417d6d9ca4c00de7231921240",
+    "merge_commit_sha": "b8f25f234292806b6c7080bf8e344502c850f744",
+    "comments_count": 4,
+    "review_comments_count": 1,
+    "commits_count": 4
+  },
+  "score": 4.897,
+  "keep": true,
+  "quality_dimensions": {
+    "issue_relevance": 4.7425,
+    "code_existence": 5.0,
+    "baseline_difficulty": 5.0
+  },
+  "quality_judge": {
+    "backend": "heuristic",
+    "rationale": [
+      "issue text has explicit linked-issue signal",
+      "PR body includes test execution evidence",
+      "sample contains both test and fix patches",
+      "patch spans multiple files or hunks"
+    ],
+    "thresholds": {
+      "min_overall": 3.2,
+      "min_issue_relevance": 2.8,
+      "min_code_existence": 3.0
+    }
+  },
+  "checkout_status": "failed",
+  "checkout_error": "apply_test_patch_failed:buggy"
+}

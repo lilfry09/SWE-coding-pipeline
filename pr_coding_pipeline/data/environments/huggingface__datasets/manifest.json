@@ -1,0 +1,14 @@
+{
+  "repo": "huggingface/datasets",
+  "repo_slug": "huggingface__datasets",
+  "task_count": 1,
+  "sample_ids": [
+    "huggingface/datasets#8126"
+  ],
+  "base_image": "python:3.11-slim",
+  "default_test_command": "- `python -m pytest tests/test_arrow_dataset.py -k \"test_dataset_batch or test_dataset_batch_with_table_format or test_dataset_batch_with_polars_format\" -q`",
+  "dockerfile_path": "data/environments/huggingface__datasets/Dockerfile",
+  "bootstrap_path": "data/environments/huggingface__datasets/bootstrap.sh",
+  "image_name": "pr-coding-env-huggingface__datasets",
+  "image_built": true
+}

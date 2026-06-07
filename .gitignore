@@ -1,0 +1,24 @@
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large/generated artifacts
+hf_cache/
+logs/
+outputs/
+train_grpo/outputs/
+pr_coding_pipeline/data/repo_cache/
+pr_coding_pipeline/data/workspaces*/
+pr_coding_pipeline/data/ws_proxy*/
+
+# Local/editor state
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,16 @@
+{
+  "repo": "localstack/localstack",
+  "repo_slug": "localstack__localstack",
+  "task_count": 3,
+  "sample_ids": [
+    "localstack/localstack#13717",
+    "localstack/localstack#13827",
+    "localstack/localstack#13736"
+  ],
+  "base_image": "python:3.11-slim",
+  "default_test_command": "- [x] Unit tests: `pytest tests/unit/services/stepfunctions/test_jsonata_variable_references.py`",
+  "dockerfile_path": "data/environments/localstack__localstack/Dockerfile",
+  "bootstrap_path": "data/environments/localstack__localstack/bootstrap.sh",
+  "image_name": "pr-coding-env-localstack__localstack",
+  "image_built": true
+}

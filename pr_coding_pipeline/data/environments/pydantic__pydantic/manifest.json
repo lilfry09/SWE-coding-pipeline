@@ -1,0 +1,14 @@
+{
+  "repo": "pydantic/pydantic",
+  "repo_slug": "pydantic__pydantic",
+  "task_count": 1,
+  "sample_ids": [
+    "pydantic/pydantic#13096"
+  ],
+  "base_image": "python:3.11-slim",
+  "default_test_command": "python -m pytest",
+  "dockerfile_path": "data/environments/pydantic__pydantic/Dockerfile",
+  "bootstrap_path": "data/environments/pydantic__pydantic/bootstrap.sh",
+  "image_name": "pr-coding-env-pydantic__pydantic",
+  "image_built": true
+}

@@ -1,0 +1,69 @@
+# Verified teacher-solution SFT mixed with existing strict direct-code SFT data.
+
+project:
+  name: qwen3_8b_teacher_verified_strict_mix_sft
+  seed: 42
+
+model:
+  name_or_path: /root/private_data/vllm_qwen/models/Qwen3-8B
+  trust_remote_code: true
+  max_length: 4096
+  system_prompt: |
+    You are an expert competitive programmer and Python software engineer.
+    Return only correct, executable Python code. Do not include markdown fences or explanations.
+
+data:
+  sft_input: ./datasets/qwen3_8b_teacher_verified_strict_mix_raw_unused.jsonl
+  sft_train_output: ./datasets/qwen3_8b_teacher_verified_strict_mix_sft_train.jsonl
+  sft_val_output: ./datasets/qwen3_8b_teacher_verified_strict_mix_sft_val.jsonl
+  val_ratio: 0.05
+  shuffle_seed: 42
+  max_sft_samples: null
+  evalplus_like_sft_filter: true
+
+sft:
+  output_dir: ./outputs/sft_code/qwen3_8b_teacher_verified_strict_mix_sft
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-6
+  num_train_epochs: 1
+  max_steps: -1
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  logging_steps: 1
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  max_seq_length: 4096
+  bf16: true
+  fp16: false
+  dataloader_num_workers: 0
+  report_to: []
+  do_eval: true
+  eval_strategy: steps
+  eval_steps: 50
+
+lora:
+  enabled: true
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+evaluation:
+  output_dir: ./evalplus_runs
+  max_new_tokens: 1024
+  temperature: 0.0
+  top_p: 1.0

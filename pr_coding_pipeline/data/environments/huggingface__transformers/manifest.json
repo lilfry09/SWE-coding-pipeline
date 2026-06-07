@@ -1,0 +1,22 @@
+{
+  "repo": "huggingface/transformers",
+  "repo_slug": "huggingface__transformers",
+  "task_count": 9,
+  "sample_ids": [
+    "huggingface/transformers#45486",
+    "huggingface/transformers#43721",
+    "huggingface/transformers#43820",
+    "huggingface/transformers#44266",
+    "huggingface/transformers#44899",
+    "huggingface/transformers#45074",
+    "huggingface/transformers#45199",
+    "huggingface/transformers#45402",
+    "huggingface/transformers#45171"
+  ],
+  "base_image": "python:3.11-slim",
+  "default_test_command": "python -m pytest tests/tokenization/test_tokenization_utils.py -v",
+  "dockerfile_path": "data/environments/huggingface__transformers/Dockerfile",
+  "bootstrap_path": "data/environments/huggingface__transformers/bootstrap.sh",
+  "image_name": "pr-coding-env-huggingface__transformers",
+  "image_built": true
+}

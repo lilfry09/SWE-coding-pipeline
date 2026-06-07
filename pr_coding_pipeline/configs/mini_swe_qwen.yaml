@@ -1,0 +1,11 @@
+# mini-swe-agent override config for local Qwen + vLLM
+model:
+  model_name: "hosted_vllm/Qwen2.5-7B-Instruct"
+  litellm_model_registry: "/root/private_data/SWEagent_related/pr_coding_pipeline/configs/qwen_litellm_registry.json"
+  cost_tracking: "ignore_errors"
+  model_kwargs:
+    api_base: "http://127.0.0.1:8000/v1"
+    api_key: "EMPTY"
+    temperature: 0.0
+    max_tokens: 4096
+    drop_params: true

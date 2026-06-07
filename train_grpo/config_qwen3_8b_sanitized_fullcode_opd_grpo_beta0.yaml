@@ -1,0 +1,96 @@
+# Qwen3-8B sanitized full-code OPD adapter -> executable-code GRPO.
+# Mainline KL setting: beta=0, so no stale base/strict-SFT reference can pull
+# the OPD policy back toward the wrong mode.
+
+project:
+  name: qwen3_8b_sanitized_fullcode_opd_target400_beta0_grpo
+  seed: 42
+
+model:
+  name_or_path: /root/private_data/vllm_qwen/models/Qwen3-8B
+  trust_remote_code: true
+  max_length: 4096
+  enable_thinking: false
+  system_prompt: |
+    You are an expert competitive programmer and Python software engineer.
+    Return only a complete Python solution file. Do not include markdown fences, explanations, or reasoning traces.
+
+data:
+  exec_train_output: ./datasets/code_exec_external_apps_taco_target400_passrate_train.jsonl
+  exec_val_output: ./datasets/code_exec_external_apps_taco_target400_passrate_val.jsonl
+
+grpo:
+  output_dir: /root/private_data/system_cache/SWEagent_related/train_grpo/outputs/grpo_exec/qwen3_8b_sanitized_fullcode_opd_target400_beta0
+  sft_adapter_path: /root/private_data/system_cache/OPSD/qwen3coder30b_to_qwen3_8b_code_opsd/sanitized_fullcode_apps_taco_target400_tok1024
+  allow_base_fallback: false
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-7
+  num_train_epochs: 1
+  max_steps: 100
+  warmup_ratio: 0.0
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  logging_steps: 1
+  save_strategy: steps
+  save_steps: 20
+  save_total_limit: 4
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  bf16: true
+  fp16: false
+  dataloader_num_workers: 0
+  report_to: []
+  do_eval: false
+  eval_strategy: "no"
+  eval_steps: null
+  loss_type: grpo
+  epsilon: 0.2
+  num_iterations: 1
+  log_completions: true
+  num_completions_to_print: 2
+
+generation:
+  num_generations: 4
+  max_prompt_length: 2048
+  max_completion_length: 1024
+  temperature: 0.8
+  top_p: 0.95
+  top_k: 0
+  generation_batch_size: null
+  steps_per_generation: null
+  use_vllm: false
+
+lora:
+  enabled: true
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+reward:
+  beta: 0.0
+  timeout_seconds: 3.0
+  max_code_chars: 20000
+  defensive_check_penalty: 0.05
+  max_defensive_penalty: 0.15
+  gate_defensive_penalty_by_prompt: true
+  top_level_statement_penalty: 0.1
+  markdown_penalty: 0.1
+  explanation_penalty: 0.05
+  verbose: true
+
+evaluation:
+  output_dir: /root/private_data/system_cache/SWEagent_related/train_grpo/evalplus_runs
+  max_new_tokens: 1024
+  temperature: 0.0
+  top_p: 1.0

@@ -1,0 +1,15 @@
+{
+  "local_model_path": "/root/private_data/vllm_qwen/models/Qwen2.5-7B-Instruct",
+  "min_stars": 1000,
+  "max_repos": 80,
+  "active_within_days": 730,
+  "start_date": "2023-01-01T00:00:00Z",
+  "end_date": "2026-04-21T00:00:00Z",
+  "target_pr_count": 500,
+  "batch_target": 20,
+  "max_rounds": 100,
+  "repos": "huggingface/transformers,pytorch/pytorch,tensorflow/tensorflow,microsoft/vscode,scikit-learn/scikit-learn,pandas-dev/pandas,numpy/numpy,tiangolo/fastapi,django/django,pallets/flask",
+  "raw_pr_output": "data/raw/prs_raw_500.jsonl",
+  "filtered_pr_output": "data/processed/filtered_500.jsonl",
+  "patch_pairs_output": "data/processed/patch_pairs.jsonl"
+}

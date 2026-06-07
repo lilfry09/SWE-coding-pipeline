@@ -1,0 +1,11 @@
+{
+  "input": "/root/private_data/SWEagent_related/train_grpo/datasets/code_exec_external_apps_taco_target400_passrate_train.jsonl",
+  "output": "/root/private_data/SWEagent_related/train_grpo/datasets/code_exec_external_apps_taco_target400_teacher_aligned_train.jsonl",
+  "input_count": 400,
+  "min_overlap": 0.15,
+  "min_teacher_advantage": 0.0,
+  "min_compile_rate": 0.01,
+  "selection_mode": "unscored_copy",
+  "selected_count": 400,
+  "warning": "No metrics-jsonl provided; copied prompts without teacher-aligned scoring."
+}

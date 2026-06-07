@@ -1,0 +1,6 @@
+[submodule "benchmarks/SWE-bench-Live"]
+	path = benchmarks/SWE-bench-Live
+	url = https://github.com/microsoft/SWE-bench-Live.git
+[submodule "mini-swe-agent"]
+	path = mini-swe-agent
+	url = https://github.com/SWE-agent/mini-swe-agent.git

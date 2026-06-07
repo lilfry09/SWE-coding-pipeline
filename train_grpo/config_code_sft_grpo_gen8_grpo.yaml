@@ -1,0 +1,137 @@
+# Direct-code SFT -> executable-reward GRPO for Qwen2.5-7B-Instruct.
+
+project:
+  name: qwen2.5_7b_direct_code_sft_grpo
+  seed: 42
+
+model:
+  name_or_path: /root/private_data/vllm_qwen/models/Qwen2.5-7B-Instruct
+  trust_remote_code: true
+  max_length: 4096
+  system_prompt: |
+    You are an expert competitive programmer and Python software engineer.
+    Return only correct, executable Python code. Do not include markdown fences or explanations.
+
+data:
+  sft_input: ./datasets/code_sft_raw.jsonl
+  sft_train_output: ./datasets/code_sft_train.jsonl
+  sft_val_output: ./datasets/code_sft_val.jsonl
+  exec_input: ./datasets/code_exec_raw.jsonl
+  exec_train_output: ./datasets/code_exec_grpo_train.jsonl
+  exec_val_output: ./datasets/code_exec_grpo_val.jsonl
+  val_ratio: 0.05
+  shuffle_seed: 42
+  max_sft_samples: null
+  max_exec_samples: null
+  max_evalplus_plus_tests: 20
+  evalplus_like_sft_filter: true
+
+data_mix:
+  public_inputs:
+    - ./datasets/magicoder_oss_python_raw.jsonl
+  public_output: ./datasets/public_code_sft.jsonl
+  pr_input: /root/private_data/SWEagent_related/pr_coding_pipeline/data/processed/scored_kept.jsonl
+  pr_output: ./datasets/pr_pipeline_sft.jsonl
+  mixed_output: ./datasets/code_sft_raw.jsonl
+  public_ratio: 1.0
+  pr_ratio: 0.0
+  max_public_samples: null
+  max_pr_samples: null
+  max_total_samples: null
+  shuffle_seed: 42
+
+sft:
+  output_dir: ./outputs/sft_code/qwen2.5_7b_instruct_direct_code
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-5
+  num_train_epochs: 1
+  max_steps: -1
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  logging_steps: 5
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 2
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  max_seq_length: 4096
+  bf16: true
+  fp16: false
+  dataloader_num_workers: 0
+  report_to: []
+  do_eval: true
+  eval_strategy: steps
+  eval_steps: 100
+
+grpo:
+  output_dir: ./outputs/grpo_exec/qwen2.5_7b_instruct_direct_code_gen8_grpo
+  sft_adapter_path: ./outputs/sft_code/qwen2.5_7b_instruct_direct_code/final
+  allow_base_fallback: true
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-7
+  num_train_epochs: 1
+  max_steps: 100
+  warmup_ratio: 0.0
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  logging_steps: 1
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 2
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  bf16: true
+  fp16: false
+  dataloader_num_workers: 0
+  report_to: []
+  do_eval: false
+  eval_strategy: "no"
+  eval_steps: null
+  loss_type: grpo
+  epsilon: 0.2
+  num_iterations: 1
+  log_completions: true
+  num_completions_to_print: 2
+
+generation:
+  num_generations: 8
+  max_prompt_length: 2048
+  max_completion_length: 1024
+  temperature: 0.8
+  top_p: 0.95
+  top_k: 0
+  generation_batch_size: null
+  steps_per_generation: null
+  use_vllm: false
+
+lora:
+  enabled: true
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+reward:
+  beta: 0.02
+  timeout_seconds: 3.0
+  max_code_chars: 20000
+  verbose: true
+
+evaluation:
+  output_dir: ./evalplus_runs
+  max_new_tokens: 1024
+  temperature: 0.0
+  top_p: 1.0

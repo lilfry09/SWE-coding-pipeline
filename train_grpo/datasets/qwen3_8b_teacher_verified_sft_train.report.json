@@ -1,0 +1,16 @@
+{
+  "train_output": "/root/private_data/SWEagent_related/train_grpo/datasets/qwen3_8b_teacher_verified_sft_train.jsonl",
+  "val_output": "/root/private_data/SWEagent_related/train_grpo/datasets/qwen3_8b_teacher_verified_sft_val.jsonl",
+  "num_teacher_records": 416,
+  "num_strict_mix_records": 0,
+  "num_combined_records": 416,
+  "num_train_records": 396,
+  "num_val_records": 20,
+  "val_ratio": 0.05,
+  "strict_mix_ratio": 0.0,
+  "dedupe_by_task": true,
+  "sources": {
+    "teacher_evalplus:mbpp": 286,
+    "teacher_evalplus:humaneval": 130
+  }
+}
